@@ -93,7 +93,7 @@ La solución se basa en una arquitectura de microservicios con los siguientes co
 1. Clona el repositorio:
 
 ```
-   git clone <repository-url>
+   git clone https://github.com/LeoR22/simulador_credito
    cd simulador_credito
 ```
 
