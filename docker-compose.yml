@@ -1,0 +1,67 @@
+version: '3.8'
+services:
+  redis:
+    image: redis/redis-stack-server:7.2.0-v18
+    ports:
+      - "6379:6379"
+
+  api:
+    build: ./api_service
+    ports:
+      - "8000:8000"
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - redis
+
+  calculation:
+    build: ./calculation_service
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - redis
+
+  notification:
+    build: ./notification_service
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - redis
+      - mailhog
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+
+  prometheus:
+    image: bitnami/prometheus:latest
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: bitnami/grafana:latest
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: cadvisor
+    ports:
+      - "8080:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    privileged: true
+    devices:
+      - /dev/kmsg
+    depends_on:
+      - redis 
